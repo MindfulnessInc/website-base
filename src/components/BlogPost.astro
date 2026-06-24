@@ -1,0 +1,48 @@
+---
+/**
+ * Shared blog post body. Render it INSIDE a site's Base layout. Pass the
+ * post's frontmatter as `post`; put the rendered markdown in the default
+ * slot and an optional call-to-action in the `cta` slot:
+ *
+ *   const { Content } = await post.render();
+ *   <BlogPost post={post.data}>
+ *     <Content />
+ *     <a slot="cta" href="/#connect" class="btn-primary text-xs py-2 px-5">Get in touch</a>
+ *   </BlogPost>
+ */
+interface Props {
+  post: { title: string; author: string; date: Date; description?: string };
+  backHref?: string;
+  backLabel?: string;
+}
+
+const { post, backHref = '/blog', backLabel = 'Blog' } = Astro.props;
+const fmt = (d: Date) =>
+  d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+
+<section class="bg-surface-alt py-20 border-b border-line">
+  <div class="section-narrow">
+    <a href={backHref} class="text-xs tracking-widest uppercase text-muted hover:text-link mb-8 inline-block transition-colors">← {backLabel}</a>
+    <p class="text-xs text-muted mb-4">{fmt(post.date)} · {post.author}</p>
+    <h1 class="font-serif text-4xl md:text-5xl text-heading leading-tight">{post.title}</h1>
+  </div>
+</section>
+
+<section class="section-narrow">
+  <div class="prose max-w-none text-ink/80 leading-relaxed
+    prose-headings:font-serif prose-headings:text-heading
+    prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-4
+    prose-p:mb-5
+    prose-blockquote:border-accent prose-blockquote:font-serif prose-blockquote:text-xl prose-blockquote:italic
+    prose-strong:text-heading prose-strong:font-medium
+    prose-a:text-link prose-a:underline
+  ">
+    <slot />
+  </div>
+
+  <div class="mt-16 pt-8 border-t border-line flex flex-col sm:flex-row gap-4 justify-between items-start">
+    <a href={backHref} class="text-xs tracking-widest uppercase text-muted hover:text-link transition-colors">← All Posts</a>
+    <slot name="cta" />
+  </div>
+</section>

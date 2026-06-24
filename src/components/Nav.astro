@@ -1,0 +1,82 @@
+---
+/**
+ * Shared site header. Brand-neutral: all chrome comes in as props.
+ *
+ *   brand   - wordmark text
+ *   logoSrc - optional logo image shown before the wordmark
+ *   links   - [{ href, label }] primary nav links
+ *   cta     - optional { href, label } rendered as a primary button
+ */
+interface Link {
+  href: string;
+  label: string;
+}
+interface Props {
+  brand: string;
+  logoSrc?: string;
+  links?: Link[];
+  cta?: Link | null;
+}
+
+const { brand, logoSrc, links = [], cta = null } = Astro.props;
+const current = Astro.url.pathname;
+
+const isActive = (href: string) =>
+  current === href || (href !== '/' && current.startsWith(href));
+---
+
+<header class="bg-surface/90 backdrop-blur border-b border-line sticky top-0 z-50">
+  <div class="max-w-6xl mx-auto px-6 flex items-center justify-between h-16">
+    <a href="/" class="flex items-center gap-2 font-serif text-xl text-heading tracking-tight">
+      {logoSrc && <img src={logoSrc} alt="" width="28" height="28" class="block" />}
+      <span>{brand}</span>
+    </a>
+
+    <!-- Desktop nav -->
+    <nav class="hidden lg:flex items-center gap-6">
+      {links.map(link => (
+        <a
+          href={link.href}
+          class={`text-xs tracking-widest uppercase font-medium transition-colors duration-150 ${
+            isActive(link.href) ? 'text-accent' : 'text-ink/60 hover:text-heading'
+          }`}
+        >
+          {link.label}
+        </a>
+      ))}
+      {cta && <a href={cta.href} class="btn-primary text-xs py-2 px-5">{cta.label}</a>}
+    </nav>
+
+    <!-- Mobile hamburger -->
+    <button id="menu-toggle" class="lg:hidden text-heading" aria-label="Toggle menu">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="3" y1="6" x2="21" y2="6" />
+        <line x1="3" y1="12" x2="21" y2="12" />
+        <line x1="3" y1="18" x2="21" y2="18" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="hidden lg:hidden bg-surface border-t border-line">
+    <nav class="flex flex-col px-6 py-4 gap-4">
+      {links.map(link => (
+        <a
+          href={link.href}
+          class="text-xs tracking-widest uppercase font-medium text-ink/60 hover:text-heading"
+        >
+          {link.label}
+        </a>
+      ))}
+      {cta && <a href={cta.href} class="btn-primary text-xs py-2 px-5 self-start">{cta.label}</a>}
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.getElementById('menu-toggle');
+  const menu = document.getElementById('mobile-menu');
+  toggle?.addEventListener('click', () => {
+    menu?.classList.toggle('hidden');
+  });
+</script>

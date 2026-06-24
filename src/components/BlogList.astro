@@ -1,0 +1,59 @@
+---
+/**
+ * Shared blog index body. Render it INSIDE a site's Base layout. The site
+ * fetches its own posts (content stays per-site) and passes them in:
+ *
+ *   const posts = (await getCollection('blog')).sort(
+ *     (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+ *   );
+ *   <BlogList posts={posts} intro="..." />
+ */
+interface PostLike {
+  slug: string;
+  data: { title: string; author: string; date: Date; description?: string };
+}
+interface Props {
+  posts: PostLike[];
+  eyebrow?: string;
+  heading?: string;
+  intro?: string;
+}
+
+const {
+  posts,
+  eyebrow = 'Blog',
+  heading = 'Insights & Reflections',
+  intro = '',
+} = Astro.props;
+
+const fmt = (d: Date) =>
+  d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+
+<section class="bg-surface-alt py-20 border-b border-line">
+  <div class="section-narrow text-center">
+    <p class="eyebrow mb-4">{eyebrow}</p>
+    <h1 class="font-serif text-4xl md:text-5xl text-heading mb-6">{heading}</h1>
+    {intro && <p class="text-lg text-ink/70">{intro}</p>}
+  </div>
+</section>
+
+<section class="section">
+  <div class="space-y-0 divide-y divide-line">
+    {posts.map(post => (
+      <a href={`/blog/${post.slug}`} class="flex flex-col md:flex-row gap-6 py-8 group hover:bg-surface-alt px-4 -mx-4 transition-colors">
+        <div class="flex-shrink-0 text-xs text-muted w-36">{fmt(post.data.date)}</div>
+        <div class="flex-grow">
+          <h2 class="font-serif text-xl text-heading group-hover:text-accent transition-colors mb-2">
+            {post.data.title}
+          </h2>
+          <p class="text-xs text-muted">{post.data.author}</p>
+          {post.data.description && (
+            <p class="text-sm text-ink/70 mt-2">{post.data.description}</p>
+          )}
+        </div>
+        <div class="flex-shrink-0 text-muted group-hover:text-accent transition-colors">→</div>
+      </a>
+    ))}
+  </div>
+</section>

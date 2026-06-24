@@ -1,0 +1,28 @@
+/*
+ * Example theme — copy this into your site as `src/styles/theme.css`, then
+ * swap the values for your palette and fonts.
+ *
+ * Colors are SPACE-SEPARATED RGB CHANNELS (not hex, not rgb()) so Tailwind's
+ * opacity modifiers keep working (`bg-surface/90`, `text-ink/70`). Convert a
+ * hex like #1C4E66 -> `28 78 102`.
+ *
+ * This particular palette is the Mindfulness Inc. theme.
+ */
+:root {
+  --color-surface:      238 244 238;   /* page background      (#EEF4EE) */
+  --color-surface-alt:  227 235 226;   /* section background   (#E3EBE2) */
+  --color-ink:           28  61  73;   /* body text            (#1C3D49) */
+  --color-heading:       28  78 102;   /* headings + wordmark  (#1C4E66) */
+  --color-brand:         28  78 102;   /* primary buttons      (#1C4E66) */
+  --color-brand-hover:   28  61  73;   /* primary button hover (#1C3D49) */
+  --color-accent:       132 170 183;   /* decorative hovers    (#84AAB7) */
+  --color-link:          28  78 102;   /* inline text links    (#1C4E66) */
+  --color-muted:         92 104  94;   /* secondary text       (#5C685E) */
+  --color-line:         212 221 210;   /* hairlines & borders  (#D4DDD2) */
+  --color-divider:      139 167 132;   /* accent divider rule  (#8BA784) */
+  --color-footer:        28  78 102;   /* footer background    (#1C4E66) */
+  --color-oncolor:      238 244 238;   /* text on dark areas   (#EEF4EE) */
+
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-sans:  "Inter", system-ui, sans-serif;
+}

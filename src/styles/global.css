@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Shared base styles + utility classes for @mindfulnessinc/website-base.
+ * Everything here is expressed in the preset's SEMANTIC tokens, so it themes
+ * itself from whatever CSS variables the consuming site declares on :root.
+ */
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-serif;
+  }
+
+  body {
+    @apply bg-surface text-ink font-sans antialiased;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-block bg-brand text-oncolor px-7 py-3 text-sm tracking-wide font-medium hover:bg-brand-hover transition-colors duration-200;
+  }
+
+  .btn-outline {
+    @apply inline-block border border-brand/30 text-brand px-7 py-3 text-sm tracking-wide font-medium hover:border-brand hover:bg-brand hover:text-oncolor transition-colors duration-200;
+  }
+
+  .section {
+    @apply max-w-4xl mx-auto px-6 py-20;
+  }
+
+  .section-narrow {
+    @apply max-w-2xl mx-auto px-6 py-20;
+  }
+
+  .measure {
+    @apply max-w-[62ch];
+  }
+
+  .divider {
+    @apply w-10 h-px bg-divider my-8;
+  }
+
+  .eyebrow {
+    @apply text-xs tracking-[0.2em] uppercase text-muted;
+  }
+}
