@@ -1,0 +1,67 @@
+# AGENTS.md
+
+Instructions for AI coding agents working in this repository.
+
+The full working agreement lives in `~/projects/steward/docs/code-standards.md`.
+The section below is generated from it — **edit the source, then run
+`scripts/sync-review-rules.py`. Do not edit this section by hand.**
+
+## Code Review Rules
+
+<!-- REVIEW-RULES:BEGIN -->
+Review the diff against two tiers. Read the **entire** diff before commenting.
+
+**CRITICAL — blocks the commit.** Report these first, each with the file, the line,
+the concrete failure scenario (inputs or state that produce the wrong result), and
+the fix.
+
+1. **Data safety** — injection; unbounded deletes or updates; DynamoDB writes with no
+   condition expression where a concurrent write could clobber; migrations that cannot
+   roll back.
+2. **Race conditions and concurrency** — check-then-act gaps, unguarded shared state,
+   async ordering assumptions, replayed webhooks that are not idempotent.
+3. **LLM output trust boundary** — model output treated as trusted input: executed,
+   interpolated into a query or shell command, written to disk, or used for an
+   authorization decision without validation. Treat anything a model can be persuaded
+   to emit as hostile user input. Unmetered model access reachable by an untrusted
+   user belongs here.
+4. **Tenant and identity isolation** — one persona, member or workspace able to read or
+   write another's data; missing, wrong, or client-side-only authorization checks.
+5. **Deployment and container safety** — secrets in images or logs, destructive startup
+   commands, changes that cannot be rolled back.
+6. **Shared-checkout git safety** — any use of `git add -A`, `git add .`, `git stash`,
+   `git reset --hard`, `git checkout -- .`, or force-push. Multiple agent sessions share
+   one working tree; these commands destroy other sessions' uncommitted work.
+
+**INFORMATIONAL — record, do not block.** Conditional side effects; magic numbers and
+string coupling; dead code; prompt-construction issues; test gaps; crypto and entropy;
+time-window safety; type coercion at boundaries; API/frontend contract mismatches.
+
+**Do NOT report any of the following.** Each has cost more attention than it was worth:
+
+- "X is redundant with Y" where the redundancy is harmless and aids readability.
+- "Add a comment explaining this threshold." Thresholds get tuned; comments rot.
+- "This assertion could be tighter" when it already covers the behaviour.
+- Consistency-only changes with no behavioural effect.
+- "The regex does not handle edge case X" when the input is constrained and X cannot occur.
+- Anything already addressed elsewhere in the same diff.
+- Missing type hints, docstring style, import ordering, line length. Error-class lint
+  (`ruff F,E9`) runs separately and is already a hard gate.
+- Architectural re-litigation: the DynamoDB single-table design, prompts living in S3
+  rather than git, and Python-with-boto3 over an ORM are settled decisions.
+
+**Known context, so you neither flag it nor miss it:**
+
+- AWS region for this platform comes from `PERSONA_PLATFORM_REGION`, never `AWS_REGION`
+  — the ambient value on this machine is the wrong one, and using it is a real bug.
+- The PWA is cache-busted by a `?v=` query string in `wap-pwa/index.html`. A UI change
+  that does not bump it ships invisibly — worth flagging.
+- Persona system prompts are deliberately not in git.
+- Tests use `moto` and `responses`; a test that reaches real AWS is a bug in the test.
+
+**Output format.** Group findings under `## CRITICAL` and `## INFORMATIONAL`. One
+finding per bullet: `path:line — one-sentence claim`, then the failure scenario, then
+the suggested fix. If a tier is empty, say so explicitly. No preamble, no summary of
+what the diff does — the reader has the diff. Be terse; a reviewer that cries wolf
+gets ignored, and then it is not a reviewer.
+<!-- REVIEW-RULES:END -->
