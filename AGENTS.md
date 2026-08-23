@@ -58,6 +58,13 @@ time-window safety; type coercion at boundaries; API/frontend contract mismatche
   that does not bump it ships invisibly — worth flagging.
 - Persona system prompts are deliberately not in git.
 - Tests use `moto` and `responses`; a test that reaches real AWS is a bug in the test.
+- **Do not run commands that dump a process environment** — `launchctl print`,
+  `ps eww`, `launchctl getenv`, bare `env`. `.zshenv` exports
+  `CLAUDE_CODE_OAUTH_TOKEN` into every shell on this machine, so those print a
+  live year-long credential into the review transcript, which is then published
+  as evidence. On 2026-08-23 `launchctl print gui/501/<label>`, run to check
+  whether a job was installed, did exactly that and cost a rotation. To inspect a
+  launchd job use `plutil -p` on the plist, or pipe through `grep -v TOKEN`.
 
 **Output format.** Group findings under `## CRITICAL` and `## INFORMATIONAL`. One
 finding per bullet: `path:line — one-sentence claim`, then the failure scenario, then
