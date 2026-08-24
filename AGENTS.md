@@ -75,10 +75,19 @@ time-window safety; type coercion at boundaries; API/frontend contract mismatche
 
   | To answer | Run |
   |---|---|
-  | Is there a login, and whose? | `claude auth status` — prints `loggedIn`, `authMethod`, `apiProvider`, `email`, `orgId`, `subscriptionType`, and **no token** |
+  | Is there a login, and whose? | `env -u CLAUDE_CODE_OAUTH_TOKEN -u ANTHROPIC_API_KEY claude auth status` — prints `loggedIn`, `authMethod`, `apiProvider`, `email`, `orgId`, `subscriptionType`, and **no token** |
   | Is the file a valid Max login with the right scope? | `python3 -c` printing only `subscriptionType`, `scopes`, `refreshTokenExpiresAt` from the parsed JSON |
   | Do the two stores agree? | compare the `sha256` of each `refreshToken`, never the values |
   | Is a launchd job installed? | `plutil -p` on the plist |
+
+  The `env -u` is not optional. `.zshenv` exports `CLAUDE_CODE_OAUTH_TOKEN`
+  into every shell here, and an env token takes precedence over the stored
+  login — so a bare `claude auth status` answers about the ambient token and
+  returns `authMethod: oauth_token` with `email` and `subscriptionType` null.
+  It cannot tell you whose login the machine holds, which is the question.
+  Stripping both is also what `remote_session.py` does when it spawns a
+  remote-control session, so this is the credential those sessions actually
+  resolve.
 
   Judge `claude auth status` on `authMethod`, not `loggedIn`: it returns
   `{"loggedIn": true, "authMethod": "oauth_token"}` for a token invented on the
