@@ -65,6 +65,24 @@ time-window safety; type coercion at boundaries; API/frontend contract mismatche
   as evidence. On 2026-08-23 `launchctl print gui/501/<label>`, run to check
   whether a job was installed, did exactly that and cost a rotation. To inspect a
   launchd job use `plutil -p` on the plist, or pipe through `grep -v TOKEN`.
+- **Do not read a credential store directly** — `security find-generic-password
+  -w -s "Claude Code-credentials"` and `cat ~/.claude/.credentials.json` both
+  print a live OAuth token in full. This is a separate route from the one above:
+  those dump an *environment*, these dump the *store*, and on 2026-08-24 a
+  `security ... -w | head -c 200` put a complete access token into a session
+  transcript while investigating the first two leaks. Reviewing anything that
+  touches auth means wanting exactly these commands, so use the substitutes:
+
+  | To answer | Run |
+  |---|---|
+  | Is there a login, and whose? | `claude auth status` — prints `loggedIn`, `authMethod`, `apiProvider`, `email`, `orgId`, `subscriptionType`, and **no token** |
+  | Is the file a valid Max login with the right scope? | `python3 -c` printing only `subscriptionType`, `scopes`, `refreshTokenExpiresAt` from the parsed JSON |
+  | Do the two stores agree? | compare the `sha256` of each `refreshToken`, never the values |
+  | Is a launchd job installed? | `plutil -p` on the plist |
+
+  Judge `claude auth status` on `authMethod`, not `loggedIn`: it returns
+  `{"loggedIn": true, "authMethod": "oauth_token"}` for a token invented on the
+  command line, so `loggedIn` means a credential is PRESENT, not that it works.
 
 **Output format.** Group findings under `## CRITICAL` and `## INFORMATIONAL`. One
 finding per bullet: `path:line — one-sentence claim`, then the failure scenario, then
