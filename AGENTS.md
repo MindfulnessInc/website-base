@@ -59,10 +59,12 @@ time-window safety; type coercion at boundaries; API/frontend contract mismatche
 - Persona system prompts are deliberately not in git.
 - Tests use `moto` and `responses`; a test that reaches real AWS is a bug in the test.
 - **Do not run commands that dump a process environment** — `launchctl print`,
-  `ps eww`, `launchctl getenv`, bare `env`. `.zshenv` exports
-  `CLAUDE_CODE_OAUTH_TOKEN` into every shell on this machine, so those print a
-  live year-long credential into the review transcript, which is then published
-  as evidence. On 2026-08-23 `launchctl print gui/501/<label>`, run to check
+  `ps eww`, `launchctl getenv`, bare `env`. `CLAUDE_CODE_OAUTH_TOKEN` lives in
+  launchd's `gui/UID` domain and is inherited by every job launched from it, so
+  those print a live year-long credential into the review transcript, which is
+  then published as evidence. (`.zshenv` used to export it into every shell as
+  well. That was removed on 2026-08-25; the domain remains, and it is the one
+  these commands read.) On 2026-08-23 `launchctl print gui/501/<label>`, run to check
   whether a job was installed, did exactly that and cost a rotation. To inspect a
   launchd job use `plutil -p` on the plist, or pipe through `grep -v TOKEN`.
 - **Do not read a credential store directly** — `security find-generic-password
@@ -80,11 +82,13 @@ time-window safety; type coercion at boundaries; API/frontend contract mismatche
   | Do the two stores agree? | compare the `sha256` of each `refreshToken`, never the values |
   | Is a launchd job installed? | `plutil -p` on the plist |
 
-  The `env -u` is not optional. `.zshenv` exports `CLAUDE_CODE_OAUTH_TOKEN`
-  into every shell here, and an env token takes precedence over the stored
-  login — so a bare `claude auth status` answers about the ambient token and
-  returns `authMethod: oauth_token` with `email` and `subscriptionType` null.
-  It cannot tell you whose login the machine holds, which is the question.
+  The `env -u` is not optional. An env token takes precedence over the stored
+  login, so wherever one is present — a login shell via `.zprofile`, anything
+  launchd started, a parent that passed it down — a bare `claude auth status`
+  answers about the ambient token and returns `authMethod: oauth_token` with
+  `email` and `subscriptionType` null. It cannot tell you whose login the
+  machine holds, which is the question. Strip it unconditionally rather than
+  reasoning about whether this particular shell has one.
   Stripping both is also what `remote_session.py` does when it spawns a
   remote-control session, so this is the credential those sessions actually
   resolve.
