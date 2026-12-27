@@ -50,7 +50,7 @@ const gridClass = { 1: 'sm:grid-cols-1', 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3
   </div>
 
   <div class="border-t border-oncolor/10 max-w-5xl mx-auto px-6 py-4 flex flex-col sm:flex-row justify-between items-center gap-2">
-    <p class="text-xs text-oncolor/40">&copy; {year} {brand}.</p>
+    <p class="text-xs text-oncolor/40">&copy; {year} {brand}{brand.endsWith('.') ? '' : '.'}</p>
     {bottomNote && <p class="text-xs text-oncolor/40">{bottomNote}</p>}
   </div>
 </footer>

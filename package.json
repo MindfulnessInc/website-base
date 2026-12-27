@@ -1,6 +1,6 @@
 {
   "name": "@mindfulnessinc/website-base",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shared, themeable Astro foundation for MindfulnessInc brand/persona sites — layout, nav, footer, blog templates, and a CSS-variable theming contract.",
   "type": "module",
   "license": "MIT",
